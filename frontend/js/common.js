@@ -155,7 +155,7 @@ function injectShell() {
 <header id="topbar">
   <a class="brand" href="index.html">
     <span class="brand-mark">${icon("shield")}</span>
-    <span class="brand-name">Trade<em>Quest</em></span>
+    <span class="brand-name">Pip<em>Fable</em></span>
     <span class="brand-sub">Trading RPG Academy</span>
   </a>
   <nav id="mainnav">${nav}</nav>
@@ -179,7 +179,7 @@ function injectShell() {
 </header>`);
 
   document.body.insertAdjacentHTML("beforeend", `
-<footer><span id="foot-ver" class="pill">v…</span> PipFable · paper trading on REAL live prices for education only — not financial advice · data: Binance Vision · Kraken · Yahoo Finance · <a href="${FEEDBACK_URL}" target="_blank" rel="noopener">Report a bug</a> · <button class="linklike" id="foot-admin">owner?</button></footer>
+<footer><span id="foot-ver" class="pill">v…</span> PipFable · paper trading on REAL live prices for education only — not financial advice · data: Binance Vision · Kraken · Yahoo Finance · <a href="${FEEDBACK_URL}"${FEEDBACK_TARGET}>Report a bug</a> · <button class="linklike" id="foot-admin">owner?</button></footer>
 <div id="levelup" class="overlay hidden">
   <div class="modal levelup-card">
     <div class="lu-burst">🎉</div>
@@ -644,5 +644,7 @@ function icon(n, cls = "") {
   return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 }
 
-/* Tester feedback destination — swap this one line for email/Form/WhatsApp. */
-const FEEDBACK_URL = "https://github.com/adamsonoja-dev/Pipfable/issues";
+/* Tester feedback: bug reports go to the PipFable inbox. Swap this one line
+   for a form/URL later — the link target auto-adjusts (new tab for http). */
+const FEEDBACK_URL = "mailto:pipfable.bugs@gmail.com?subject=PipFable%20bug%20report&body=What%20went%20wrong%3A%0A%0AWhat%20I%20expected%3A%0A%0APage%20(e.g.%20trade.html)%3A";
+const FEEDBACK_TARGET = FEEDBACK_URL.startsWith("http") ? ' target="_blank" rel="noopener"' : "";
