@@ -1,0 +1,2 @@
+# PipFable is Python-stdlib-only: no third-party packages needed.
+# This file exists so hosts like Render detect a Python app.

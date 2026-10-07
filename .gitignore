@@ -1,0 +1,10 @@
+# Local game database (accounts, XP, trades) — never commit this.
+backend/pipfable.db
+
+# Python caches
+__pycache__/
+*.pyc
+backend/__pycache__/
+
+# Packaging artifact
+pipfable.zip

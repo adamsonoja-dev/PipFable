@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PipFable — Login</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:title" content="PipFable — Paper Trading Adventure">
+<meta property="og:description" content="Learn to trade on REAL live prices. Quests, XP, levels — zero real money.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="login">
+<main id="app">
+  <div class="login-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">⚔️</div>
+      <h1>Enter the Realm</h1>
+      <div class="tabs auth-tabs" id="auth-tabs">
+        <button data-authtab="login" class="active">Login</button>
+        <button data-authtab="signup">Sign up</button>
+      </div>
+      <div id="auth-player">
+        <p class="muted" id="auth-sub">Welcome back, hero. Your quest awaits.</p>
+        <label class="auth-lab" id="auth-name-lab" for="auth-name">Username or email</label>
+        <input id="auth-name" maxlength="254" placeholder="Username or email" autocomplete="username">
+        <label class="auth-lab hidden" id="auth-email-lab" for="auth-email">Email address</label>
+        <input id="auth-email" type="email" maxlength="254" placeholder="Email address" class="hidden" autocomplete="email">
+        <label class="auth-lab" id="auth-pass-lab" for="auth-pass">Password</label>
+        <div class="pwd-wrap">
+          <input id="auth-pass" type="password" maxlength="72" placeholder="Password" autocomplete="current-password">
+          <button type="button" class="pwd-eye" data-for="auth-pass" aria-label="Show password" title="Show password">
+            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          </button>
+        </div>
+        <label class="auth-lab hidden" id="auth-pass2-lab" for="auth-pass2">Confirm password</label>
+        <div class="pwd-wrap hidden" id="auth-pass2-wrap">
+          <input id="auth-pass2" type="password" maxlength="72" placeholder="Confirm password" autocomplete="new-password">
+          <button type="button" class="pwd-eye" data-for="auth-pass2" aria-label="Show password" title="Show password">
+            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          </button>
+        </div>
+        <div id="auth-pw-rules" class="hidden"></div>
+        <button id="auth-go" class="btn primary big">Login</button>
+        <p id="auth-err" class="err"></p>
+        <p class="muted small" id="auth-rules">Log in with your username or email.</p>
+        <p class="muted small">Realm owner? <button class="linklike" id="auth-admin-link">Admin login →</button></p>
+      </div>
+      <div id="auth-admin" class="hidden">
+        <p class="muted">👑 Owner access — hidden from mortal menus.</p>
+        <label class="auth-lab" for="auth-admin-pass">Admin password</label>
+        <div class="pwd-wrap">
+          <input id="auth-admin-pass" type="password" placeholder="Admin password" autocomplete="off">
+          <button type="button" class="pwd-eye" data-for="auth-admin-pass" aria-label="Show password" title="Show password">
+            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          </button>
+        </div>
+        <button id="auth-admin-go" class="btn primary big">Unlock Console</button>
+        <p id="auth-admin-err" class="err"></p>
+        <p><button class="linklike" id="auth-back-link">← Back to player login</button></p>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>
