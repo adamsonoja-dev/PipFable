@@ -32,9 +32,11 @@ import mimetypes
 import os
 import re
 import secrets
+import smtplib
 import sqlite3
 import time
 import urllib.parse
+from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import market as livemkt
@@ -300,6 +302,9 @@ def init_db():
     c.execute("""CREATE TABLE IF NOT EXISTS daily_xp (
         username TEXT, day TEXT, xp INTEGER,
         PRIMARY KEY (username, day))""")
+    c.execute("""CREATE TABLE IF NOT EXISTS password_resets (
+        token TEXT PRIMARY KEY, username TEXT, created_at TEXT,
+        expires_at TEXT, used INTEGER DEFAULT 0)""")
     # Migrate older databases: accounts predate passwords.
     try:
         c.execute("ALTER TABLE users ADD COLUMN password_hash TEXT")
@@ -367,7 +372,7 @@ AVATARS = ("bull", "bear", "whale", "rocket", "robot", "wizard",
 MAX_AVATAR_LEN = 300_000  # ~225 KB data-URL uploads
 
 TABLES_WITH_USER = ("users", "trades", "challenge_claims", "quiz_attempts", "quiz_best",
-                    "lesson_done", "user_achievements", "minigame_plays", "daily_xp")
+                    "lesson_done", "user_achievements", "minigame_plays", "daily_xp", "password_resets")
 
 
 def valid_avatar(value):
@@ -536,6 +541,52 @@ def session_user(token):
 
 
 # ----------------------------------------------------------------------------
+# Password reset (forgot-password flow). Email via stdlib smtplib — no new deps.
+# Configure with env: PIPFABLE_SMTP_USER + PIPFABLE_SMTP_PASS (Gmail app
+# password), optional PIPFABLE_SMTP_HOST/PORT/FROM and PIPFABLE_BASE_URL.
+# Without SMTP configured, reset links print to the server console (dev mode).
+# ----------------------------------------------------------------------------
+RESET_TTL = 30 * 60  # reset links live 30 minutes, single use
+RESET_MAX_PER_HOUR = 3  # per account, anti-spam (silently capped)
+
+
+def _smtp_config():
+    user = os.environ.get("PIPFABLE_SMTP_USER", "")
+    pw = os.environ.get("PIPFABLE_SMTP_PASS", "")
+    if not user or not pw:
+        return None
+    return {"host": os.environ.get("PIPFABLE_SMTP_HOST", "smtp.gmail.com"),
+            "port": int(os.environ.get("PIPFABLE_SMTP_PORT", "587") or 587),
+            "user": user, "password": pw,
+            "from": os.environ.get("PIPFABLE_FROM", user)}
+
+
+def send_reset_email(to_email, trader_name, link):
+    """Send the reset link. Returns (sent, note). Never raises."""
+    cfg = _smtp_config()
+    if not cfg:
+        print(f"[reset] SMTP not configured — dev link for {to_email}: {link}", flush=True)
+        return False, "dev-link-printed"
+    try:
+        msg = EmailMessage()
+        msg["From"] = f"PipFable <{cfg['from']}>"
+        msg["To"] = to_email
+        msg["Subject"] = "Reset your PipFable password"
+        msg.set_content(
+            f"Hi {trader_name},\n\nSomeone (hopefully you) asked to reset your PipFable password.\n"
+            f"Pick a new one here — this link expires in 30 minutes and works once:\n\n{link}\n\n"
+            "Didn't ask for this? Ignore this email — your password stays as it is.\n\n— The PipFable realm")
+        with smtplib.SMTP(cfg["host"], cfg["port"], timeout=20) as s:
+            s.starttls()
+            s.login(cfg["user"], cfg["password"])
+            s.send_message(msg)
+        return True, "sent"
+    except Exception as e:
+        print(f"[reset] SMTP send failed for {to_email}: {e}", flush=True)
+        return False, "smtp-failed"
+
+
+# ----------------------------------------------------------------------------
 # HTTP handler
 # ----------------------------------------------------------------------------
 class Handler(BaseHTTPRequestHandler):
@@ -652,6 +703,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.api_auth_login(data)
             if path == "/api/auth/logout":
                 return self.api_auth_logout()
+            if path == "/api/auth/forgot":
+                return self.api_auth_forgot(data)
+            if path == "/api/auth/reset":
+                return self.api_auth_reset(data)
             if path == "/api/profile/onboarding":
                 return self.api_profile_onboarding(data)
             if path == "/api/profile/update":
@@ -767,6 +822,61 @@ class Handler(BaseHTTPRequestHandler):
             return self._ok(username=username, trader_name=u.get("trader_name") or username,
                             token=new_session(username), fresh=False,
                             need_onboarding=not u.get("username_set"))
+        finally:
+            conn.close()
+
+    def api_auth_forgot(self, data):
+        """Request a reset link. Always ok:true — never reveal if email exists."""
+        email = (data.get("email") or "").strip().lower()
+        conn = db()
+        try:
+            u = get_user_by_email(conn, email) if email else None
+            if u and not u.get("is_bot"):
+                now = time.time()
+                hour_ago = datetime.datetime.fromtimestamp(
+                    now - 3600, datetime.timezone.utc).isoformat()
+                recent = conn.execute(
+                    "SELECT COUNT(*) FROM password_resets WHERE username=? AND created_at>?",
+                    (u["username"], hour_ago)).fetchone()[0]
+                if recent < RESET_MAX_PER_HOUR:
+                    token = secrets.token_urlsafe(32)
+                    exp = datetime.datetime.fromtimestamp(
+                        now + RESET_TTL, datetime.timezone.utc).isoformat()
+                    conn.execute(
+                        "INSERT INTO password_resets (token, username, created_at, expires_at)"
+                        " VALUES (?,?,?,?)", (token, u["username"], utc_now_iso(), exp))
+                    conn.commit()
+                    base = os.environ.get("PIPFABLE_BASE_URL", "http://localhost:8000").rstrip("/")
+                    send_reset_email(email, u.get("trader_name") or u["username"],
+                                     f"{base}/reset.html?token={token}")
+            conn.execute("DELETE FROM password_resets WHERE expires_at < ?", (utc_now_iso(),))
+            conn.commit()
+        finally:
+            conn.close()
+        return self._ok()
+
+    def api_auth_reset(self, data):
+        token = (data.get("token") or "").strip()
+        new = data.get("new_password") or ""
+        err = password_error(new)
+        if err:
+            return self._err(err)
+        conn = db()
+        try:
+            row = conn.execute(
+                "SELECT username, expires_at, used FROM password_resets WHERE token=?",
+                (token,)).fetchone()
+            if not row or row["used"] or (row["expires_at"] or "") < utc_now_iso():
+                return self._err("This reset link is invalid, expired, or already used. "
+                                 "Request a fresh one.", status=403)
+            conn.execute("UPDATE users SET password_hash=? WHERE username=?",
+                         (hash_password(new), row["username"]))
+            conn.execute("UPDATE password_resets SET used=1 WHERE token=?", (token,))
+            conn.commit()
+            for tok, s in [x for x in SESSIONS.items()
+                            if x[1].get("username") == row["username"]]:
+                SESSIONS.pop(tok, None)  # all devices logged out
+            return self._ok()
         finally:
             conn.close()
 
@@ -1262,7 +1372,7 @@ class Handler(BaseHTTPRequestHandler):
 # ----------------------------------------------------------------------------
 # Entrypoint
 # ----------------------------------------------------------------------------
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 
 
 def main():

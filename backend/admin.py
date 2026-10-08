@@ -237,7 +237,7 @@ def _set_balance(handler, data):
 
 
 _USER_TABLES = ("trades", "quiz_attempts", "quiz_best", "lesson_done",
-                "user_achievements", "minigame_plays", "challenge_claims", "daily_xp")
+                "user_achievements", "minigame_plays", "challenge_claims", "daily_xp", "password_resets")
 
 
 def _reset_user(handler, data):

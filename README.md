@@ -32,6 +32,7 @@ PipFable turns learning to trade into an RPG: earn **XP**, climb from **Beginner
 | 🔥 Win streaks | Consecutive-profitable-trade counter + best-streak records |
 | 🎖️ Achievements | 15 badges with XP bonuses, auto-unlocked |
 | 🏆 Leaderboard | Top 10 by XP — real traders only |
+| 🔑 Password reset | Forgot-password flow: one-time email link (30 min, single use) · all devices logged out on reset |
 | 🌙 Theme + nav | Dark/light mode toggle (saved per browser) · Quizzes, Predict & Challenges live under the Academy ▾ dropdown |
 
 ## 🛠️ Tech stack
@@ -63,6 +64,18 @@ Open the landing page and hit **Sign Up Free** (or Login) — your account (XP, 
 
 > Reset all progress: stop the server, delete `backend/pipfable.db`, restart.
 
+### 📧 Email setup (password reset — optional in dev)
+
+Without email configured, the server prints reset links to its own console (fine for local testing).
+To send real reset emails via Gmail:
+
+1. In the project's Gmail account: **Google Account → Security → 2-Step Verification** (turn on) → **App passwords** → create one named `PipFable` → copy the 16-letter code.
+2. Start the server with it:
+```bash
+PIPFABLE_SMTP_USER=pipfable.bugs@gmail.com PIPFABLE_SMTP_PASS=xxxxxxxxyyyyyyyy python3 backend/server.py
+```
+3. On Render (or any host), set the same two as environment variables, plus `PIPFABLE_BASE_URL=https://your-app.onrender.com` so reset links point at your live site.
+
 ## 🗂️ Project layout
 
 ```
@@ -71,6 +84,7 @@ pipfable/
 │   ├── server.py             # HTTP API: accounts, XP, trading, quizzes…
 │   ├── admin.py              # Admin API: owner dashboard backend
 │   ├── market.py             # Live market data (Binance Vision · Kraken · Yahoo)
+│   ├── seed_demo.py          # 🌱 Demo-hero seeder (optional)
 │   └── pipfable.db         # SQLite data (auto-created on first run)
 ├── frontend/                 # One HTML page per screen, no frameworks
 │   ├── index.html            # ⌂ Landing (public)│  learn.html   # 📚 Academy
@@ -80,6 +94,7 @@ pipfable/
 │   ├── trade.html            # 📈 Terminal      │  challenges.html # 🗓️ Challenges
 │   ├── journal.html          # 🧾 Journal       │  leaderboard.html # 🏆 Ranks
 │   ├── achievements.html     # 🎖️ Badges       │  admin.html    # 🛠️ Admin (hidden)
+│   ├── reset.html            # 🔑 Password reset (public)
 │   ├── css/
 │   │   └── styles.css        # Shared RPG theme
 │   └── js/
@@ -87,7 +102,7 @@ pipfable/
 │       ├── index.js · login.js · dashboard.js  # …one script per page…
 │       ├── learn.js · quizzes.js · predict.js · trade.js
 │       ├── challenges.js · journal.js · leaderboard.js
-│       ├── achievements.js
+│       ├── achievements.js · reset.js
 │       └── admin.js          # Admin console
 └── README.md                 # This guide
 ```
@@ -98,6 +113,7 @@ Every hero has a real account: **Sign up** with your real name + email + a stron
 
 - Every game endpoint requires your session token — nobody can spoof another trader's name anymore.
 - Had a name from before passwords existed? Just log in and set a password to claim it (first come, first served).
+- **Forgot your password?** Hit "Forgot password?" on the login screen — a one-time link goes to your account email (30 minutes, single use). Using it logs out all devices.
 - The **Admin console is hidden**: players see no menu tab. Owners get in via the tiny `owner?` link in the footer (or "Admin login" on the welcome screen) with the admin password — only then does the 🛠️ tab appear.
 
 ## 🛠️ Admin console

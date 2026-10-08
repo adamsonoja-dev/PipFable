@@ -40,7 +40,7 @@ async function api(path, opts = {}) {
     S.session = ""; S.user = "";
     localStorage.removeItem("pf_session"); localStorage.removeItem("pf_user");
     const page = document.body.dataset.page || "";
-    if (page !== "home" && page !== "login") {
+    if (page !== "home" && page !== "login" && page !== "reset") {
       window.location.href = "login.html?next=" + encodeURIComponent(curFile());
     }
     throw new Error("Session expired — please log in again.");
@@ -389,7 +389,7 @@ async function bootCommon() {
   } catch (_) { /* version badge stays placeholder */ }
   updateAdminNav();
   const page = document.body.dataset.page || "";
-  const isPublic = page === "home" || page === "login" || page === "admin";
+  const isPublic = page === "home" || page === "login" || page === "reset" || page === "admin";
   if (S.session) {
     try {
       const me = await api("/api/auth/me");

@@ -35,6 +35,7 @@ function setAuthMode(mode) {
     ? "Your real name (2–40 chars) · you'll pick a username + avatar next"
     : "Log in with your username or email.";
   $("auth-err").textContent = "";
+  $("auth-forgot").classList.toggle("hidden", mode !== "login");
 }
 
 function showAdminForm() {
