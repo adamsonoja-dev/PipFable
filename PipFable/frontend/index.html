@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PipFable — Learn Trading as an RPG</title>
+<meta name="description" content="PipFable turns trading education into an RPG: XP, levels, daily challenges, candle-prediction mini-games, quizzes, paper trading and achievements.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:title" content="PipFable — Paper Trading Adventure">
+<meta property="og:description" content="Learn to trade on REAL live prices. Quests, XP, levels — zero real money.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="home">
+<main id="app">
+  <div class="hero-land">
+    <div class="hero-logo" data-icon="shield"></div>
+    <h1>Pip<em>Fable</em></h1>
+    <p class="tagline">Learn to trade by playing an RPG.<br>Earn XP on <b>real live markets</b> and rise from <b>Beginner</b> to <b>Strategist</b>.</p>
+    <div id="land-cta" class="cta-row"></div>
+    <p class="muted small">Free forever · $10,000 virtual funds · Zero risk · 60-second signup</p>
+    <p class="disclaimer discreet">Educational game — nothing here is financial advice. Winnings are XP and glory, not money.</p>
+  </div>
+
+  <div class="card">
+    <h3 data-icon="activity">Live right now <span class="muted small">— real prices, no signup needed to peek</span></h3>
+    <div id="land-markets" class="land-markets"><div class="muted">Loading live markets…</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3 data-icon="users">The realm so far</h3>
+      <div id="land-stats" class="hero-stats"><div class="muted">Gathering heroes…</div></div>
+      <div id="land-top" class="stack" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h3 data-icon="map">How the quest works</h3>
+      <div class="steps">
+        <div><b>1️⃣ Forge your hero</b><p class="muted">Sign up in seconds. Your XP, trades and badges persist.</p></div>
+        <div><b>2️⃣ Learn by playing</b><p class="muted">Lessons, quizzes, daily challenges and the prophecy game.</p></div>
+        <div><b>3️⃣ Trade &amp; climb</b><p class="muted">Paper-trade $10,000 on live prices, build streaks, dethrone legends.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat-grid">
+    <a class="card feat-card" href="dashboard.html"><div class="ficon" data-icon="star"></div><b>XP &amp; Levels</b><p class="muted">Every lesson, quiz and trade earns XP across 4 tiers.</p></a>
+    <a class="card feat-card" href="challenges.html"><div class="ficon" data-icon="calendar"></div><b>Daily Challenges</b><p class="muted">Fresh quests every day at 00:00 UTC.</p></a>
+    <a class="card feat-card" href="predict.html"><div class="ficon" data-icon="orb"></div><b>Prophecy Game</b><p class="muted">Call the next candle on real market history.</p></a>
+    <a class="card feat-card" href="quizzes.html"><div class="ficon" data-icon="scroll"></div><b>Trial Quizzes</b><p class="muted">Master Liquidity, BOS and Order Blocks.</p></a>
+    <a class="card feat-card" href="trade.html"><div class="ficon" data-icon="chart"></div><b>$10k Terminal</b><p class="muted">Paper-trade live prices. Zero risk, real mechanics.</p></a>
+    <a class="card feat-card" href="achievements.html"><div class="ficon" data-icon="trophy"></div><b>Badges &amp; Ranks</b><p class="muted">15 achievements and a global leaderboard.</p></a>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3 data-icon="layers">Rise through the tiers</h3>
+    <div class="tier-road">
+      <div>🌱<b>Beginner</b><span>Lv 1–4</span></div><span class="arrow">→</span>
+      <div>🛡️<b>Apprentice</b><span>Lv 5–9</span></div><span class="arrow">→</span>
+      <div>⚔️<b>Trader</b><span>Lv 10–19</span></div><span class="arrow">→</span>
+      <div>👑<b>Strategist</b><span>Lv 20+</span></div>
+    </div>
+    <table class="xp-table">
+      <tr><th>Action</th><th>XP earned</th></tr>
+      <tr><td>Complete an Academy lesson</td><td>40–80</td></tr>
+      <tr><td>Trial quiz, per correct answer</td><td>20</td></tr>
+      <tr><td>Trial quiz, perfect-run bonus</td><td>+50</td></tr>
+      <tr><td>Close a trade (loss · win)</td><td>15 · 25</td></tr>
+      <tr><td>Prophecy game (play · win)</td><td>5 · 30</td></tr>
+      <tr><td>Daily challenge quest</td><td>25–100</td></tr>
+      <tr><td>Win a minigame</td><td>30</td></tr>
+    </table>
+  </div>
+
+  <div class="hero-land">
+    <h2>Ready to enter the realm?</h2>
+    <div class="cta-row"><a class="btn primary big" style="max-width:320px" href="login.html?mode=signup">Create Free Hero</a></div>
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/index.js"></script>
+</body>
+</html>

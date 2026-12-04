@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PipFable — Trade</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:title" content="PipFable — Paper Trading Adventure">
+<meta property="og:description" content="Learn to trade on REAL live prices. Quests, XP, levels — zero real money.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="trade">
+<main id="app">
+  <div class="view-head"><h2 data-icon="chart">Paper Trading Terminal</h2>
+    <p class="muted">Virtual <b>$10,000</b> account · <b>real live prices</b> · closing a trade earns <b>15–25 XP</b>. Wins extend your 🔥 streak.</p></div>
+  <div class="disclaimer">Paper trading on <b>real live prices</b> — a mistake here costs you nothing, the same mistake with real money could cost a lot. Master the game first.</div>
+  <div class="terminal">
+    <div class="card term-left">
+      <div class="sym-tabs" id="sym-tabs"></div>
+      <div class="term-price"><span id="term-sym">BTC/USD</span><b id="term-price">—</b><span id="term-chg"></span><span id="term-feed"></span></div>
+      <div id="term-offline" class="offline-banner hidden"></div>
+      <canvas id="term-chart" width="760" height="360"></canvas>
+      <div class="tf-row muted small">Real market data · 15-min candles · refreshes every 5s</div>
+    </div>
+    <div class="card term-right">
+      <h3 data-icon="zap">New Order</h3>
+      <label>Direction</label>
+      <div class="side-toggle">
+        <button id="side-long" class="btn long active">LONG ▲</button>
+        <button id="side-short" class="btn short">SHORT ▼</button>
+      </div>
+      <label for="order-size">Position size (USD)</label>
+      <input id="order-size" type="number" min="10" step="10" value="500">
+      <div class="size-btns">
+        <button data-size="100">$100</button><button data-size="500">$500</button>
+        <button data-size="1000">$1k</button><button data-size="2500">$2.5k</button>
+      </div>
+      <div class="order-info"><span>Est. entry</span><b id="order-entry">—</b></div>
+      <div class="order-info"><span>Buying power</span><b id="order-bp">—</b></div>
+      <button id="place-order" class="btn primary big">Place LONG Order</button>
+      <h3 data-icon="folder">Open Positions (<span id="open-count">0</span>)</h3>
+      <div id="open-list" class="stack"></div>
+    </div>
+  </div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/trade.js"></script>
+</body>
+</html>
